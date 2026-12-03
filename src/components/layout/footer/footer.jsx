@@ -35,10 +35,16 @@ const Footer = () => {
   ];
 
   const isLegalPage = legalPages.some((p) => p.href === router.pathname);
+  const hideNewsletter =
+    isLegalPage ||
+    router.pathname.startsWith("/account") ||
+    router.pathname.startsWith("/checkout") ||
+    router.pathname.startsWith("/payment") ||
+    router.pathname.startsWith("/login");
 
   return (
     <>
-      {!isLegalPage && <Newsletter />}
+      {!hideNewsletter && <Newsletter />}
       <footer className={styles.Footer}>
         <CustomContainer>
           <div className={styles.top}>

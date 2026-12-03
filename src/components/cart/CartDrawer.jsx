@@ -1,4 +1,5 @@
 import React from "react";
+import { useRouter } from "next/router";
 import { Offcanvas, Image } from "react-bootstrap";
 import { Trash, Plus, Dash, BagX } from "react-bootstrap-icons";
 import { useCart } from "@/context/CartContext";
@@ -6,6 +7,7 @@ import CustomButton from "@/components/ui/CustomButton/CustomButton";
 import styles from "./CartDrawer.module.scss";
 
 const CartDrawer = () => {
+    const router = useRouter();
     const {
         cartItems,
         removeFromCart,
@@ -14,6 +16,11 @@ const CartDrawer = () => {
         isCartOpen,
         toggleCart,
     } = useCart();
+
+    const handleCheckout = () => {
+        toggleCart(false);
+        router.push("/checkout");
+    };
 
     return (
         <Offcanvas
@@ -79,7 +86,7 @@ const CartDrawer = () => {
                                 <span>₹{cartTotal}</span>
                             </div>
                             <p className={styles.shippingNote}>Shipping and taxes calculated at checkout.</p>
-                            <CustomButton fullWidth variant={1}>
+                            <CustomButton fullWidth variant={1} onClick={handleCheckout}>
                                 Proceed To Checkout
                             </CustomButton>
                         </div>
