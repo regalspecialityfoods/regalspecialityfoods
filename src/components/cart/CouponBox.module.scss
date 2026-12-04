@@ -1,0 +1,94 @@
+@import "@/styles/scss/variables";
+
+.couponBox {
+    margin: 12px 0;
+}
+
+.inputGroup {
+    display: flex;
+    gap: 8px;
+
+    input {
+        flex: 1;
+        border: 1px solid #d1d5db;
+        border-radius: 8px;
+        padding: 8px 12px;
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        outline: none;
+        transition: border-color 0.2s;
+
+        &:focus {
+            border-color: $color-primary1;
+        }
+    }
+}
+
+.applyBtn {
+    background-color: #111827;
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 16px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.2s;
+
+    &:hover:not(:disabled) {
+        background-color: $color-primary1;
+    }
+
+    &:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+}
+
+.appliedBanner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background-color: rgba($color-secondary1, 0.08);
+    border: 1px solid rgba($color-secondary1, 0.3);
+}
+
+.appliedInfo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: $color-secondary1;
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.appliedSub {
+    font-size: 0.78rem;
+    color: #374151;
+    font-weight: 400;
+}
+
+.removeBtn {
+    background: transparent;
+    border: none;
+    color: #dc2626;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 4px 6px;
+    border-radius: 4px;
+
+    &:hover {
+        background-color: rgba(220, 38, 38, 0.08);
+    }
+}
+
+.errorMsg {
+    margin-top: 6px;
+    font-size: 0.82rem;
+    color: #dc2626;
+}

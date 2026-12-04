@@ -73,7 +73,19 @@ const CartDrawer = () => {
                                                     <Plus size={20} />
                                                 </button>
                                             </div>
-                                            <p className={styles.itemPrice}>₹{item.price * item.quantity}</p>
+                                            <div className="text-end">
+                                                {item.originalPrice && Number(item.originalPrice) > Number(item.price) && (
+                                                    <div className="d-flex align-items-center justify-content-end gap-1">
+                                                        <span className="text-muted text-decoration-line-through small">
+                                                            ₹{item.originalPrice * item.quantity}
+                                                        </span>
+                                                        <span className="badge bg-success" style={{ fontSize: "10px" }}>
+                                                            {Math.round(((item.originalPrice - item.price) / item.originalPrice) * 100)}% OFF
+                                                        </span>
+                                                    </div>
+                                                )}
+                                                <p className={styles.itemPrice}>₹{item.price * item.quantity}</p>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>

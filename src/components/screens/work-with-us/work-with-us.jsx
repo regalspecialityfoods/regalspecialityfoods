@@ -5,23 +5,86 @@ import { Form, Button, Row, Col, Image } from "react-bootstrap";
 import { Building, Gift, Megaphone, People } from "react-bootstrap-icons";
 import PageBanner from "@/components/common/pageBanner/pageBanner";
 
+const ENQUIRY_TYPES = [
+  "Partnership",
+  "Distribution",
+  "Career/Internship",
+  "Institutional/B2B",
+  "Support/Other",
+];
+
+const INITIAL_FORM = {
+  name: "",
+  email: "",
+  enquiryType: "Partnership",
+  message: "",
+};
+
 const WorkWithUsScreen = () => {
-  const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    enquiryType: "Partnership",
-    message: "",
-  });
+  const [formData, setFormData] = useState(INITIAL_FORM);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitSuccess, setSubmitSuccess] = useState("");
+  const [submitError, setSubmitError] = useState("");
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
+    if (submitError) setSubmitError("");
+    if (submitSuccess) setSubmitSuccess("");
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    // Handle form submission logic
-    console.log("Form Submitted:", formData);
-    alert("Thank you for reaching out! We will get back to you soon.");
+    setSubmitError("");
+    setSubmitSuccess("");
+
+    const name = formData.name.trim();
+    const email = formData.email.trim();
+    const enquiryType = formData.enquiryType;
+    const message = formData.message.trim();
+
+    if (!name) {
+      setSubmitError("Please enter your full name.");
+      return;
+    }
+    if (!email || !/^\S+@\S+\.\S+$/.test(email)) {
+      setSubmitError("Please enter a valid email address.");
+      return;
+    }
+    if (!ENQUIRY_TYPES.includes(enquiryType)) {
+      setSubmitError("Please select a valid type of enquiry.");
+      return;
+    }
+    if (!message) {
+      setSubmitError("Please enter your message.");
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name,
+          email,
+          enquiryType,
+          message,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || "Failed to submit enquiry.");
+      }
+
+      setSubmitSuccess(
+        data.message || "Thank you for reaching out! We will get back to you soon."
+      );
+      setFormData(INITIAL_FORM);
+    } catch (err) {
+      setSubmitError(err.message || "Something went wrong. Please try again.");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -163,16 +226,17 @@ const WorkWithUsScreen = () => {
                   name="enquiryType"
                   value={formData.enquiryType}
                   onChange={handleChange}
+                  required
                 >
-                  <option value="Partnership">Partnership</option>
-                  <option value="Distribution">Distribution</option>
-                  <option value="Career">Career/Internship</option>
-                  <option value="B2B">Institutional/B2B</option>
-                  <option value="Support">Support/Other</option>
+                  {ENQUIRY_TYPES.map((type) => (
+                    <option key={type} value={type}>
+                      {type}
+                    </option>
+                  ))}
                 </select>
               </div>
               <div className={styles.formGroup}>
-                <label>Your Message</label>
+                <label>Message</label>
                 <textarea
                   name="message"
                   placeholder="Tell us more about your enquiry..."
@@ -181,8 +245,24 @@ const WorkWithUsScreen = () => {
                   onChange={handleChange}
                 ></textarea>
               </div>
-              <button type="submit" className={styles.submitBtn}>
-                Submit Enquiry
+
+              {submitError && (
+                <div className={`${styles.feedbackBanner} ${styles.errorBanner}`} role="alert">
+                  {submitError}
+                </div>
+              )}
+              {submitSuccess && (
+                <div className={`${styles.feedbackBanner} ${styles.successBanner}`} role="status">
+                  {submitSuccess}
+                </div>
+              )}
+
+              <button
+                type="submit"
+                className={styles.submitBtn}
+                disabled={submitting}
+              >
+                {submitting ? "Submitting..." : "Submit Enquiry"}
               </button>
             </form>
           </div>

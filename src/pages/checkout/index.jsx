@@ -7,6 +7,7 @@ import { useCart } from "@/context/CartContext";
 import { useAuth } from "@/context/AuthContext";
 import { supabase } from "@/lib/supabaseClient";
 import CustomButton from "@/components/ui/CustomButton/CustomButton";
+import CouponBox from "@/components/cart/CouponBox";
 import styles from "./checkout.module.scss";
 
 const DRAFT_STORAGE_KEY = "regal_checkout_draft";
@@ -25,7 +26,15 @@ const INITIAL_FORM = {
 
 export default function CheckoutPage() {
     const router = useRouter();
-    const { cartItems, cartTotal, clearCart, updateQuantity, removeFromCart } = useCart();
+    const {
+        cartItems,
+        cartTotal,
+        clearCart,
+        updateQuantity,
+        removeFromCart,
+        appliedCoupon,
+        discountAmount,
+    } = useCart();
     const { user, profile, signIn, signUp } = useAuth();
 
     const [step, setStep] = useState("address"); // 'address' | 'auth' | 'payment' | 'success'
@@ -46,7 +55,7 @@ export default function CheckoutPage() {
     const [idempotencyKey] = useState(() => uuidv4());
 
     const shippingCharge = useMemo(() => (cartTotal >= 999 || cartTotal === 0 ? 0 : 50), [cartTotal]);
-    const grandTotal = cartTotal + shippingCharge;
+    const grandTotal = Math.max(0, cartTotal - discountAmount) + shippingCharge;
 
     // Restore draft from sessionStorage on mount
     useEffect(() => {
@@ -182,6 +191,7 @@ export default function CheckoutPage() {
                     addressId,
                     items: itemsPayload,
                     idempotencyKey,
+                    couponCode: appliedCoupon?.code || null,
                 }),
             });
 
@@ -621,14 +631,34 @@ export default function CheckoutPage() {
                                                 </div>
                                             </div>
                                         </div>
-                                        <div className="fw-semibold">₹{item.price * item.quantity}</div>
+                                        <div className="text-end">
+                                            {item.originalPrice && Number(item.originalPrice) > Number(item.price) && (
+                                                <div className="d-flex align-items-center justify-content-end gap-1">
+                                                    <span className="text-muted text-decoration-line-through small">
+                                                        ₹{item.originalPrice * item.quantity}
+                                                    </span>
+                                                    <span className="badge bg-success" style={{ fontSize: "10px" }}>
+                                                        {Math.round(((item.originalPrice - item.price) / item.originalPrice) * 100)}% OFF
+                                                    </span>
+                                                </div>
+                                            )}
+                                            <div className="fw-semibold">₹{item.price * item.quantity}</div>
+                                        </div>
                                     </div>
                                 ))}
+
+                                <CouponBox />
 
                                 <div className={styles.summaryRow}>
                                     <span>Subtotal</span>
                                     <span>₹{cartTotal}</span>
                                 </div>
+                                {appliedCoupon && (
+                                    <div className={`${styles.summaryRow} text-success fw-semibold`}>
+                                        <span>Discount ({appliedCoupon.code})</span>
+                                        <span>−₹{discountAmount}</span>
+                                    </div>
+                                )}
                                 <div className={styles.summaryRow}>
                                     <span>Shipping</span>
                                     <span>{shippingCharge === 0 ? "Free" : `₹${shippingCharge}`}</span>

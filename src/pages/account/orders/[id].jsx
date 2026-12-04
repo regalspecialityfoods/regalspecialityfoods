@@ -135,7 +135,14 @@ export default function CustomerOrderDetailsPage() {
                                         </div>
                                     </td>
                                     <td>{item.variant_label}</td>
-                                    <td>₹{item.unit_price}</td>
+                                    <td>
+                                        {item.original_unit_price && Number(item.original_unit_price) > Number(item.unit_price) && (
+                                            <span className="text-muted text-decoration-line-through me-1 small">
+                                                ₹{item.original_unit_price}
+                                            </span>
+                                        )}
+                                        <span>₹{item.unit_price}</span>
+                                    </td>
                                     <td>{item.quantity}</td>
                                     <td className="fw-semibold">₹{item.total_price}</td>
                                 </tr>
@@ -209,6 +216,12 @@ export default function CustomerOrderDetailsPage() {
                                     <span>Subtotal</span>
                                     <span>₹{order.subtotal}</span>
                                 </div>
+                                {order.coupon_code && (
+                                    <div className="d-flex justify-content-between small mb-1 text-success fw-semibold">
+                                        <span>Discount ({order.coupon_code})</span>
+                                        <span>−₹{Number(order.discount_amount || 0)}</span>
+                                    </div>
+                                )}
                                 <div className="d-flex justify-content-between small mb-2">
                                     <span>Shipping</span>
                                     <span>

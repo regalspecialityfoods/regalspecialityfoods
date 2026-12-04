@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useRouter } from "next/router";
-import { Container, Row, Col, Spinner, Alert, Image, Form } from "react-bootstrap";
+import { Container, Row, Col, Spinner, Alert, Image } from "react-bootstrap";
 import { Lock, CheckCircle2, MapPin } from "lucide-react";
 import { toast } from "react-toastify";
 import { supabase } from "@/lib/supabaseClient";
@@ -30,7 +30,6 @@ export default function PaymentPage() {
     const [loading, setLoading] = useState(true);
     const [paymentState, setPaymentState] = useState("idle"); // 'idle' | 'processing' | 'failed'
     const [errorMsg, setErrorMsg] = useState("");
-    const [razorpayMode, setRazorpayMode] = useState("test"); // 'test' | 'live'
 
     useEffect(() => {
         if (!orderId) return;
@@ -90,7 +89,7 @@ export default function PaymentPage() {
                     "Content-Type": "application/json",
                     Authorization: `Bearer ${token}`,
                 },
-                body: JSON.stringify({ orderId: order.id, mode: razorpayMode }),
+                body: JSON.stringify({ orderId: order.id, mode: "live" }),
             });
 
             const createData = await createRes.json();
@@ -126,7 +125,7 @@ export default function PaymentPage() {
                                 razorpay_order_id: response.razorpay_order_id,
                                 razorpay_signature: response.razorpay_signature,
                                 orderId: order.id,
-                                mode: razorpayMode,
+                                mode: "live",
                             }),
                         });
 
@@ -246,22 +245,7 @@ export default function PaymentPage() {
                     {/* Left: Payment Details */}
                     <Col lg={7}>
                         <div className={styles.card}>
-                            <div className="d-flex justify-content-between align-items-center mb-2">
-                                <h2 className="fw-bold fs-4 mb-0">Payment Details</h2>
-                                <Form.Check
-                                    type="switch"
-                                    id="razorpay-mode-switch"
-                                    label={
-                                        <span className="small text-muted">
-                                            {razorpayMode === "live" ? "Live" : "Test"}
-                                        </span>
-                                    }
-                                    checked={razorpayMode === "live"}
-                                    onChange={(e) =>
-                                        setRazorpayMode(e.target.checked ? "live" : "test")
-                                    }
-                                />
-                            </div>
+                            <h2 className="fw-bold fs-4 mb-2">Payment Details</h2>
                             <p className="text-muted mb-4">
                                 Complete your purchase safely with encrypted checkout.
                             </p>
@@ -330,6 +314,12 @@ export default function PaymentPage() {
                                 <span>Subtotal</span>
                                 <span>₹{order.subtotal}</span>
                             </div>
+                            {order.coupon_code && (
+                                <div className={`${styles.summaryRow} text-success fw-semibold`}>
+                                    <span>Discount ({order.coupon_code})</span>
+                                    <span>−₹{Number(order.discount_amount || 0)}</span>
+                                </div>
+                            )}
                             <div className={styles.summaryRow}>
                                 <span>Shipping</span>
                                 <span>

@@ -74,24 +74,22 @@ export default async function handler(req, res) {
             });
         }
 
-        const { error: updateError } = await supabase
-            .from("orders")
-            .update({
-                payment_status: "paid",
-                order_status: "Confirmed",
-                razorpay_payment_id,
-                payment_reference: razorpay_payment_id,
-                updated_at: new Date().toISOString(),
-            })
-            .eq("id", order.id)
-            .eq("user_id", user.id);
+        const { data: completionResult, error: updateError } = await supabase.rpc(
+            "complete_order_payment",
+            {
+                p_order_id: order.id,
+                p_user_id: user.id,
+                p_razorpay_payment_id: razorpay_payment_id,
+            }
+        );
 
         if (updateError) {
-            return res.status(500).json({ error: "Failed to update order status" });
+            return res.status(500).json({ error: updateError.message || "Failed to update order status" });
         }
 
         return res.status(200).json({
             success: true,
+            duplicate: Boolean(completionResult?.duplicate),
             orderId: order.id,
             orderNumber: order.order_number,
             paymentStatus: "paid",

@@ -11,7 +11,7 @@ export default async function handler(req, res) {
             return res.status(401).json({ error: authError || "Unauthorized" });
         }
 
-        const { orderId, addressId, items, idempotencyKey, mode = "test" } = req.body || {};
+        const { orderId, addressId, items, idempotencyKey, couponCode, mode = "test" } = req.body || {};
 
         let internalOrder = null;
 
@@ -31,6 +31,26 @@ export default async function handler(req, res) {
                 return res.status(400).json({ error: "Order is already paid" });
             }
 
+            // Revalidate coupon availability on payment retry if one was applied
+            if (existingOrder.coupon_code) {
+                const { data: couponCheck, error: couponErr } = await supabase.rpc(
+                    "validate_coupon",
+                    {
+                        p_code: existingOrder.coupon_code,
+                        p_subtotal: Number(existingOrder.subtotal),
+                        p_user_id: user.id,
+                    }
+                );
+                if (couponErr || !couponCheck?.valid) {
+                    return res.status(400).json({
+                        error:
+                            couponCheck?.error ||
+                            couponErr?.message ||
+                            "The coupon applied to this order is no longer valid",
+                    });
+                }
+            }
+
             internalOrder = existingOrder;
         } else {
             if (!addressId || !Array.isArray(items) || items.length === 0) {
@@ -44,6 +64,7 @@ export default async function handler(req, res) {
                 p_payment_method: "razorpay",
                 p_payment_reference: null,
                 p_idempotency_key: idempotencyKey || null,
+                p_coupon_code: couponCode ? String(couponCode).trim() : null,
             });
 
             if (rpcError) {
