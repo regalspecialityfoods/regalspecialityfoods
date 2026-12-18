@@ -190,6 +190,10 @@
     background: #1a1a1a;
     color: #fff;
 
+    @include respond-below(md) {
+      padding: 60px 0;
+    }
+
     .formWrapper {
       max-width: 700px;
       margin: 0 auto;
@@ -199,21 +203,37 @@
       text-align: center;
       margin-bottom: 50px;
 
+      @include respond-below(md) {
+        margin-bottom: 32px;
+      }
+
       h2 {
         font-family: $font-ChickenRice, sans-serif;
         font-size: 42px;
         margin-bottom: 15px;
+
+        @include respond-below(md) {
+          font-size: 32px;
+        }
       }
 
       p {
         color: rgba(255, 255, 255, 0.7);
         font-size: 18px;
+
+        @include respond-below(md) {
+          font-size: 16px;
+        }
       }
     }
 
     .contactForm {
       .formGroup {
         margin-bottom: 25px;
+
+        @include respond-below(sm) {
+          margin-bottom: 20px;
+        }
 
         label {
           display: block;
@@ -236,6 +256,10 @@
           font-size: 16px;
           transition: border-color 0.3s ease;
 
+          @include respond-below(sm) {
+            padding: 12px 14px;
+          }
+
           &:focus {
             outline: none;
             border-color: $color-primary1;
@@ -244,6 +268,7 @@
 
         textarea {
           height: 150px;
+          resize: vertical;
         }
 
         select option {
@@ -285,6 +310,11 @@
         cursor: pointer;
         transition: all 0.3s ease;
         border-radius: 4px;
+
+        @include respond-below(sm) {
+          padding: 15px;
+          font-size: 15px;
+        }
 
         &:hover:not(:disabled) {
           background: darken($color-primary1, 10%);

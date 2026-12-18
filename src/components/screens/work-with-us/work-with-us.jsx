@@ -5,6 +5,8 @@ import { Form, Button, Row, Col, Image } from "react-bootstrap";
 import { Building, Gift, Megaphone, People } from "react-bootstrap-icons";
 import PageBanner from "@/components/common/pageBanner/pageBanner";
 
+const WEB3FORMS_API_URL = "https://api.web3forms.com/submit";
+
 const ENQUIRY_TYPES = [
   "Partnership",
   "Distribution",
@@ -34,9 +36,12 @@ const WorkWithUsScreen = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (submitting) return;
+
     setSubmitError("");
     setSubmitSuccess("");
 
+    const form = e.currentTarget;
     const name = formData.name.trim();
     const email = formData.email.trim();
     const enquiryType = formData.enquiryType;
@@ -46,7 +51,7 @@ const WorkWithUsScreen = () => {
       setSubmitError("Please enter your full name.");
       return;
     }
-    if (!email || !/^\S+@\S+\.\S+$/.test(email)) {
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       setSubmitError("Please enter a valid email address.");
       return;
     }
@@ -59,27 +64,43 @@ const WorkWithUsScreen = () => {
       return;
     }
 
+    const accessKey = process.env.NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY?.trim();
+    
+    if (!accessKey) {
+      console.error("Missing API Key");
+      setSubmitError(
+        "Unable to submit enquiry right now. Please try again later."
+      );
+      return;
+    }
+
     setSubmitting(true);
     try {
-      const res = await fetch("/api/contact", {
+      const payload = new FormData(form);
+      payload.set("access_key", accessKey);
+      payload.set("name", name);
+      payload.set("email", email);
+      payload.set("enquiryType", enquiryType);
+      payload.set("message", message);
+      payload.set("subject", `New ${enquiryType} Enquiry from ${name}`);
+
+      const res = await fetch(WEB3FORMS_API_URL, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name,
-          email,
-          enquiryType,
-          message,
-        }),
+        body: payload,
       });
+
       const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || "Failed to submit enquiry.");
+      if (!res.ok || !data?.success) {
+        throw new Error(data?.message || "Failed to submit enquiry.");
       }
 
       setSubmitSuccess(
-        data.message || "Thank you for reaching out! We will get back to you soon."
+        "Thank you for reaching out! We will get back to you soon."
       );
       setFormData(INITIAL_FORM);
+      if (form?.elements?.botcheck) {
+        form.elements.botcheck.checked = false;
+      }
     } catch (err) {
       setSubmitError(err.message || "Something went wrong. Please try again.");
     } finally {
@@ -197,23 +218,35 @@ const WorkWithUsScreen = () => {
             </div>
 
             <form className={styles.contactForm} onSubmit={handleSubmit}>
+              <input
+                type="checkbox"
+                name="botcheck"
+                tabIndex={-1}
+                autoComplete="off"
+                aria-hidden="true"
+                style={{ display: "none" }}
+              />
               <div className={styles.formGroup}>
-                <label>Full Name</label>
+                <label htmlFor="contact-name">Full Name</label>
                 <input
+                  id="contact-name"
                   type="text"
                   name="name"
                   placeholder="Your Name"
+                  autoComplete="name"
                   required
                   value={formData.name}
                   onChange={handleChange}
                 />
               </div>
               <div className={styles.formGroup}>
-                <label>Email Address</label>
+                <label htmlFor="contact-email">Email Address</label>
                 <input
+                  id="contact-email"
                   type="email"
                   name="email"
                   placeholder="your@email.com"
+                  autoComplete="email"
                   required
                   value={formData.email}
                   onChange={handleChange}
@@ -221,8 +254,9 @@ const WorkWithUsScreen = () => {
               </div>
 
               <div className={styles.formGroup}>
-                <label>Type of Enquiry</label>
+                <label htmlFor="contact-enquiry-type">Type of Enquiry</label>
                 <select
+                  id="contact-enquiry-type"
                   name="enquiryType"
                   value={formData.enquiryType}
                   onChange={handleChange}
@@ -236,8 +270,9 @@ const WorkWithUsScreen = () => {
                 </select>
               </div>
               <div className={styles.formGroup}>
-                <label>Message</label>
+                <label htmlFor="contact-message">Message</label>
                 <textarea
+                  id="contact-message"
                   name="message"
                   placeholder="Tell us more about your enquiry..."
                   required
@@ -261,6 +296,7 @@ const WorkWithUsScreen = () => {
                 type="submit"
                 className={styles.submitBtn}
                 disabled={submitting}
+                aria-busy={submitting}
               >
                 {submitting ? "Submitting..." : "Submit Enquiry"}
               </button>
