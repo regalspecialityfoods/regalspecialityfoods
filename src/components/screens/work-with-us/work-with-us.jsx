@@ -64,7 +64,7 @@ const WorkWithUsScreen = () => {
       return;
     }
 
-    const accessKey = process.env.NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY?.trim();
+    const accessKey = process.env.WEB3FORMS_ACCESS_KEY?.trim();
     
     if (!accessKey) {
       console.error("Missing API Key");
